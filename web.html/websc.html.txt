@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scholarship Management Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+scroll-behavior:smooth;
+}
+
+body{
+background:#eef3ff;
+color:#222;
+}
+
+header{
+background:linear-gradient(135deg,#162b5c,#2456b3);
+padding:15px 6%;
+color:white;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:1000;
+flex-wrap:wrap;
+}
+
+.logo{
+font-size:28px;
+font-weight:700;
+}
+
+nav{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+}
+
+nav a{
+text-decoration:none;
+color:white;
+font-weight:500;
+padding:8px 14px;
+border-radius:8px;
+transition:0.3s;
+}
+
+nav a:hover{
+background:rgba(255,255,255,0.2);
+}
+
+.container{
+width:90%;
+max-width:1200px;
+margin:auto;
+padding:40px 0;
+}
+
+.page{
+display:none;
+animation:fade 0.5s ease;
+}
+
+.page.active{
+display:block;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(10px);
+}
+
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+.card{
+background:white;
+padding:35px;
+border-radius:20px;
+box-shadow:0 5px 20px rgba(0,0,0,0.1);
+margin-bottom:30px;
+}
+
+h1,h2,h3{
+color:#1b3f91;
+margin-bottom:20px;
+}
+
+input,textarea,select{
+width:100%;
+padding:14px;
+margin-top:12px;
+border-radius:10px;
+border:1px solid #ccc;
+font-size:15px;
+}
+
+.error{
+border:2px solid red;
+background:#fff1f1;
+}
+
+button{
+margin-top:18px;
+padding:14px;
+width:100%;
+border:none;
+border-radius:10px;
+background:#1b3f91;
+color:white;
+font-size:16px;
+font-weight:600;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#2456b3;
+}
+
+.hero{
+text-align:center;
+padding:60px 20px;
+}
+
+.hero h1{
+font-size:48px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+gap:25px;
+}
+
+.hidden{
+display:none;
+}
+
+.success{
+background:#dfffe0;
+padding:15px;
+border-radius:10px;
+margin-top:20px;
+color:green;
+font-weight:600;
+}
+
+.receipt{
+background:white;
+padding:30px;
+border-radius:20px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+margin-top:30px;
+}
+
+.receipt h2{
+text-align:center;
+}
+
+.receipt p{
+margin:10px 0;
+font-size:16px;
+}
+
+.print-btn{
+background:#0a7d2c;
+margin-top:20px;
+}
+
+.file-box{
+margin-top:15px;
+padding:10px;
+background:#f5f7ff;
+border-radius:10px;
+}
+
+footer{
+background:#162b5c;
+color:white;
+text-align:center;
+padding:20px;
+margin-top:40px;
+}
+
+@media(max-width:768px){
+.hero h1{
+font-size:35px;
+}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">Scholarship Portal</div>
+
+<nav>
+<a href="#" onclick="showPage('homePage')">Home</a>
+<a href="#" onclick="showPage('registerPage')">Register</a>
+<a href="#" onclick="showPage('loginPage')">Login</a>
+<a href="#" onclick="showPage('scholarshipPage')">Scholarships</a>
+<a href="#" onclick="showPage('contactPage')">Contact</a>
+</nav>
+</header>
+
+<div class="container">
+
+<div class="page active" id="homePage">
+<div class="card hero">
+<h1>National Scholarship Management System</h1>
+<p>Apply for scholarships with secure student registration and eligibility verification.</p>
+<button onclick="showPage('registerPage')" style="max-width:300px;margin:auto;margin-top:30px;">Get Started</button>
+</div>
+</div>
+
+<div class="page" id="registerPage">
+<div class="card">
+<h2>Create Student Account</h2>
+
+<input type="text" id="studentName" placeholder="Enter Full Name">
+<input type="email" id="studentEmail" placeholder="Enter Email">
+<input type="password" id="studentPassword" placeholder="Create Password">
+
+<button onclick="createAccount()">Create Account</button>
+<div id="generatedId" class="success hidden"></div>
+</div>
+</div>
+
+<div class="page" id="loginPage">
+<div class="card">
+<h2>Student Login</h2>
+
+<input type="text" id="loginId" placeholder="Enter Student ID">
+<input type="password" id="loginPassword" placeholder="Enter Password">
+
+<button onclick="loginStudent()">Login</button>
+<div id="loginMsg"></div>
+</div>
+
+<div class="card hidden" id="studentFormSection">
+<h2>Student Details Form</h2>
+
+<div class="grid">
+<div>
+<input type="text" id="fatherName" placeholder="Father Name">
+<input type="text" id="motherName" placeholder="Mother Name">
+<input type="number" id="marks" placeholder="Percentage / CGPA">
+<input type="number" id="income" placeholder="Family Annual Income">
+<input type="text" id="caste" placeholder="Caste Category">
+</div>
+
+<div>
+<input type="text" id="school" placeholder="School Name">
+<input type="text" id="college" placeholder="College Name">
+<input type="text" id="course" placeholder="Course Name">
+<input type="tel" id="phone" placeholder="Phone Number">
+<input type="text" id="address" placeholder="Address">
+</div>
+</div>
+
+<h3 style="margin-top:25px;">Upload Documents</h3>
+
+<div class="file-box">
+<label>Aadhaar Card</label>
+<input type="file" id="aadhaarFile">
+</div>
+
+<div class="file-box">
+<label>Marks Card</label>
+<input type="file" id="marksFile">
+</div>
+
+<div class="file-box">
+<label>Income Certificate</label>
+<input type="file" id="incomeFile">
+</div>
+
+<div class="file-box">
+<label>Passport Size Photo</label>
+<input type="file" id="photoFile">
+</div>
+
+<button onclick="saveStudentData()">Save Details</button>
+<div id="saveMessage"></div>
+</div>
+</div>
+
+<div class="page" id="scholarshipPage">
+<div class="card">
+<h2>Available Scholarships</h2>
+
+<div class="grid">
+<div class="card">
+<h3>National Scholarship Portal</h3>
+<p>Scholarship Amount: ₹50,000</p>
+<p>Duration: 1 Year</p>
+<button onclick="applyScholarship('National Scholarship Portal','₹50,000','1 Year')">Apply Now</button>
+</div>
+
+<div class="card">
+<h3>Post Matric Scholarship</h3>
+<p>Scholarship Amount: ₹30,000</p>
+<p>Duration: 6 Months</p>
+<button onclick="applyScholarship('Post Matric Scholarship','₹30,000','6 Months')">Apply Now</button>
+</div>
+</div>
+</div>
+
+<div class="card hidden" id="applicationSection">
+<h2>Scholarship Application Form</h2>
+
+<input type="text" id="autoName" readonly>
+<input type="text" id="autoCollege" readonly>
+<input type="text" id="autoCourse" readonly>
+<input type="text" id="autoMarks" readonly>
+<input type="text" id="autoPhone" readonly>
+
+<input type="text" id="aadhaarNumber" placeholder="Enter Aadhaar Number">
+<input type="text" id="bankAccount" placeholder="Enter Bank Account Number">
+<input type="text" id="ifsc" placeholder="Enter IFSC Code">
+<select id="gender">
+<option value="">Select Gender</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+
+<textarea rows="4" id="extraInfo" placeholder="Additional Information"></textarea>
+
+<div class="file-box">
+<label>Upload Additional Supporting Document</label>
+<input type="file" id="supportFile">
+</div>
+
+<button onclick="submitApplication()">Submit Application</button>
+
+<div id="applicationMsg"></div>
+</div>
+
+<div class="receipt hidden" id="receiptSection">
+<h2>🎓 Scholarship Application Receipt</h2>
+
+<p><b>Student Name:</b> <span id="rName"></span></p>
+<p><b>College:</b> <span id="rCollege"></span></p>
+<p><b>Course:</b> <span id="rCourse"></span></p>
+<p><b>Marks:</b> <span id="rMarks"></span></p>
+<p><b>Phone Number:</b> <span id="rPhone"></span></p>
+<p><b>Aadhaar Number:</b> <span id="rAadhaar"></span></p>
+<p><b>Bank Account Number:</b> <span id="rBank"></span></p>
+<p><b>IFSC Code:</b> <span id="rIfsc"></span></p>
+<p><b>Gender:</b> <span id="rGender"></span></p>
+<p><b>Scholarship Name:</b> <span id="rScholarship"></span></p>
+<p><b>Scholarship Amount:</b> <span id="rAmount"></span></p>
+<p><b>Scholarship Period:</b> <span id="rPeriod"></span></p>
+<p><b>Additional Information:</b> <span id="rInfo"></span></p>
+
+<button class="print-btn" onclick="window.print()">🖨 Print Receipt</button>
+</div>
+</div>
+
+<div class="page" id="contactPage">
+<div class="card">
+<h2>Contact Us</h2>
+<input type="text" placeholder="Enter Name">
+<input type="email" placeholder="Enter Email">
+<textarea rows="5" placeholder="Enter Message"></textarea>
+<button>Send Message</button>
+</div>
+</div>
+
+</div>
+
+<footer>
+<p>© 2026 Scholarship Management Portal</p>
+</footer>
+
+<script>
+
+let currentStudent = {};
+let currentScholarship = {};
+
+function showPage(pageId){
+document.querySelectorAll('.page').forEach(page=>{
+page.classList.remove('active');
+});
+
+document.getElementById(pageId).classList.add('active');
+}
+
+function validateEmail(email){
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+return emailPattern.test(email);
+}
+
+function validatePhone(phone){
+const phonePattern = /^[6-9]\d{9}$/;
+return phonePattern.test(phone);
+}
+
+function validateAadhaar(aadhaar){
+const aadhaarPattern = /^\d{12}$/;
+return aadhaarPattern.test(aadhaar);
+}
+
+function createAccount(){
+const name = document.getElementById('studentName').value;
+const email = document.getElementById('studentEmail').value;
+const password = document.getElementById('studentPassword').value;
+
+if(name==='' || email==='' || password===''){
+alert('Please fill all fields');
+return;
+}
+
+if(!validateEmail(email)){
+alert('Invalid Email Format');
+return;
+}
+
+const studentId = 'SCH' + Math.floor(Math.random()*100000);
+
+const studentData = {
+name,
+email,
+password,
+studentId
+};
+
+localStorage.setItem(studentId, JSON.stringify(studentData));
+
+const box = document.getElementById('generatedId');
+box.classList.remove('hidden');
+box.innerHTML = '✅ Account Created Successfully!<br><br>Your Student ID: <b>' + studentId + '</b>';
+}
+
+function loginStudent(){
+const loginId = document.getElementById('loginId').value;
+const loginPassword = document.getElementById('loginPassword').value;
+
+const data = localStorage.getItem(loginId);
+
+if(data){
+const student = JSON.parse(data);
+
+if(student.password === loginPassword){
+currentStudent = student;
+document.getElementById('loginMsg').innerHTML = '<div class="success">Login Successful!</div>';
+document.getElementById('studentFormSection').classList.remove('hidden');
+}
+else{
+alert('Wrong Password');
+}
+}
+else{
+alert('Student ID Not Found');
+}
+}
+
+function saveStudentData(){
+const phone = document.getElementById('phone').value;
+
+if(!validatePhone(phone)){
+alert('Invalid Phone Number');
+return;
+}
+
+if(document.getElementById('aadhaarFile').files.length===0 ||
+document.getElementById('marksFile').files.length===0 ||
+document.getElementById('incomeFile').files.length===0 ||
+document.getElementById('photoFile').files.length===0){
+alert('Please upload all required documents');
+return;
+}
+
+currentStudent.fatherName = document.getElementById('fatherName').value;
+currentStudent.motherName = document.getElementById('motherName').value;
+currentStudent.marks = document.getElementById('marks').value;
+currentStudent.income = document.getElementById('income').value;
+currentStudent.caste = document.getElementById('caste').value;
+currentStudent.school = document.getElementById('school').value;
+currentStudent.college = document.getElementById('college').value;
+currentStudent.course = document.getElementById('course').value;
+currentStudent.phone = phone;
+currentStudent.address = document.getElementById('address').value;
+
+localStorage.setItem(currentStudent.studentId, JSON.stringify(currentStudent));
+
+showPage('scholarshipPage');
+
+document.getElementById('saveMessage').innerHTML = '<div class="success">Student Details Saved Successfully!</div>';
+}
+
+function applyScholarship(name,amount,period){
+if(!currentStudent.phone){
+alert('Please complete student details first');
+return;
+}
+
+currentScholarship.name = name;
+currentScholarship.amount = amount;
+currentScholarship.period = period;
+
+showPage('scholarshipPage');
+
+document.getElementById('applicationSection').classList.remove('hidden');
+
+document.getElementById('autoName').value = currentStudent.name;
+document.getElementById('autoCollege').value = currentStudent.college;
+document.getElementById('autoCourse').value = currentStudent.course;
+document.getElementById('autoMarks').value = currentStudent.marks;
+document.getElementById('autoPhone').value = currentStudent.phone;
+}
+
+function submitApplication(){
+const aadhaar = document.getElementById('aadhaarNumber').value;
+const bank = document.getElementById('bankAccount').value;
+const ifsc = document.getElementById('ifsc').value;
+const gender = document.getElementById('gender').value;
+const extraInfo = document.getElementById('extraInfo').value;
+
+if(aadhaar==='' || bank==='' || ifsc==='' || gender==='' || extraInfo===''){
+alert('Please fill all scholarship application details');
+return;
+}
+
+if(!validateAadhaar(aadhaar)){
+alert('Invalid Aadhaar Number. Aadhaar must contain 12 digits');
+return;
+}
+
+if(document.getElementById('supportFile').files.length===0){
+alert('Please upload supporting document');
+return;
+}
+
+alert('🎉 Scholarship Application Submitted Successfully');
+
+document.getElementById('applicationMsg').innerHTML = '<div class="success">Application Submitted Successfully!</div>';
+
+document.getElementById('receiptSection').classList.remove('hidden');
+
+// Receipt Details
+
+document.getElementById('rName').innerText = currentStudent.name;
+document.getElementById('rCollege').innerText = currentStudent.college;
+document.getElementById('rCourse').innerText = currentStudent.course;
+document.getElementById('rMarks').innerText = currentStudent.marks;
+document.getElementById('rPhone').innerText = currentStudent.phone;
+document.getElementById('rAadhaar').innerText = aadhaar;
+document.getElementById('rBank').innerText = bank;
+document.getElementById('rIfsc').innerText = ifsc;
+document.getElementById('rGender').innerText = gender;
+document.getElementById('rScholarship').innerText = currentScholarship.name;
+document.getElementById('rAmount').innerText = currentScholarship.amount;
+document.getElementById('rPeriod').innerText = currentScholarship.period;
+document.getElementById('rInfo').innerText = extraInfo;
+}
+
+</script>
+
+</body>
+</html>
